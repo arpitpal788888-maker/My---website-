@@ -1,0 +1,843 @@
+tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorry sweetheart 🫠</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Dancing Script -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Canvas Confetti for Celebration Burst -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Typography Helpers */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 38%, #fffbeb 72%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #374151;
+        }
+
+        .font-editorial {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Glassmorphism Card Styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 50px -12px rgba(244, 63, 94, 0.16), 0 8px 20px -6px rgba(244, 63, 94, 0.08);
+        }
+
+        /* Floating Background Particles */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.72;
+            }
+            85% {
+                opacity: 0.65;
+            }
+            100% {
+                transform: translateY(-15vh) rotate(360deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        .floating-item {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+            animation: floatUp linear infinite;
+        }
+
+        /* Gentle Melting Emoji Bobbing Animation */
+        @keyframes gentleMelt {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(6px) scale(1.06, 0.94);
+            }
+        }
+
+        .animate-melt {
+            display: inline-block;
+            animation: gentleMelt 2.6s ease-in-out infinite;
+        }
+
+        /* Card Entrance Animation */
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-card {
+            animation: cardAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Equalizer Bars for Music Pill */
+        @keyframes eqBounce {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            background-color: #f43f5e;
+            height: 5px;
+            transition: height 0.2s ease;
+        }
+
+        .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
+        .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s ease-in-out infinite 0.15s; }
+        .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out infinite 0.3s; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(244, 63, 94, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="relative selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Background Floating Hearts & Melting Emojis Container -->
+    <div id="floating-bg" aria-hidden="true"></div>
+
+    <!-- Hidden YouTube Player Container (1x1 off-screen so browser permits playback) -->
+    <div style="position: fixed; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; overflow: hidden; z-index: -1;">
+        <div id="yt-player"></div>
+    </div>
+
+    <!-- Top Navigation Bar: Music Pill (Left) & Edit Note Button (Right) -->
+    <header class="fixed top-0 left-0 right-0 z-40 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 pointer-events-none">
+        <!-- Mini Music Player Pill -->
+        <button id="music-toggle-btn" type="button" class="pointer-events-auto glass-card flex items-center gap-2.5 px-3.5 py-2 rounded-full text-left hover:scale-[1.02] active:scale-95 transition-all cursor-pointer shadow-md border border-rose-200/80 max-w-[66vw] sm:max-w-xs">
+            <span id="music-icon" class="w-7 h-7 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 text-white flex items-center justify-center text-xs shrink-0 shadow-sm">
+                ▶
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-gray-800 truncate leading-tight">
+                    Jag Ghoomeya — Sultan 🎧
+                </p>
+                <p id="music-status" class="text-[10px] font-medium text-rose-500 truncate leading-tight">
+                    Tap anywhere to play song 🔊
+                </p>
+            </div>
+            <div id="eq-indicator" class="flex items-end gap-0.5 h-3.5 shrink-0 ml-1" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+            </div>
+        </button>
+
+        <!-- Edit Note Button -->
+        <button id="open-edit-btn" type="button" class="pointer-events-auto glass-card px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer shadow-md border border-rose-200/80 shrink-0">
+            ✏️ Edit Note
+        </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 min-h-screen flex items-center justify-center px-4 pt-20 pb-12">
+
+        <!-- SECTION 1: APOLOGY CARD -->
+        <section id="apology-section" class="w-full max-w-xl glass-card rounded-3xl p-6 sm:p-9 text-center animate-card">
+            <!-- Header Emoji & Title -->
+            <div class="mb-5">
+                <div class="text-5xl sm:text-6xl mb-2 animate-melt" role="img" aria-label="Melting face">🫠</div>
+                <h1 id="display-title" class="font-editorial text-3xl sm:text-4xl font-bold text-gray-800 tracking-tight">
+                    Sorry sweetheart <span class="inline-block">🫠</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-rose-500 font-medium mt-1">
+                    Please read this with a soft heart... 💕
+                </p>
+            </div>
+
+            <!-- Sincere 5-Paragraph Apology Letter Box -->
+            <div class="bg-rose-50/80 rounded-2xl p-5 sm:p-7 mb-4 text-left border border-rose-100 shadow-inner relative">
+                <div class="absolute -top-3 left-5 bg-rose-100 text-rose-600 text-xs font-bold px-3 py-0.5 rounded-full border border-rose-200/70">
+                    From my heart 💌
+                </div>
+
+                <p id="display-greeting" class="font-editorial font-bold text-rose-700 text-lg sm:text-xl mb-3 mt-1">
+                    My sweetheart, 💖
+                </p>
+
+                <div id="display-message" class="text-gray-700 text-sm sm:text-base leading-relaxed space-y-3.5 whitespace-pre-line">I am writing this because a quick text message could never hold everything my heart needs to say to you right now 💌. When you are upset with me, or when there is even the smallest distance between us, everything else in my day loses its color 🌧️. You mean the entire world to me 🌍, and knowing that I hurt you—or even just made you feel anything less than deeply loved—is the heaviest feeling I could ever carry 💔.
+
+I am so, truly sorry 🥺. Whatever happened between us, I want to own my part completely without making excuses 🤍. You deserve someone who listens better, understands your heart without you having to explain it twice, and never gives you a reason to doubt how much you matter ✨. Sometimes I mess up, and sometimes I don't say or do the right thing in the moment, and I hate that my mistakes ever end up costing you your peace or your smile 😢.
+
+You are not just my girlfriend; you are my favorite person, my safe place 🫂, and the best part of every single day 🌸. Even on days when things get complicated or stressful, just knowing you are in my life makes everything feel worth it 💫. I never want my pride, my carelessness, or a bad moment to stand in the way of what we have 🫶. Your happiness means everything to me, and I promise to be more patient, more thoughtful, and better for you—not just today while I'm apologizing, but every day going forward 💖.
+
+Take all the time you need to cool down 🕊️, and please don't feel pressured to rush past how you're feeling 🌷. Whenever you're ready to talk, I am right here—ready to listen, without interrupting or defending myself, just wanting to understand you and make things right 🤝💞.
+
+I love you more than words can ever put on a page, sweetheart 🫠❤️. Please forgive me 🙏🥺.</div>
+
+                <p id="display-signoff" class="font-romantic text-2xl sm:text-3xl text-rose-600 mt-5 text-right whitespace-pre-line">Yours always, 🫶
+Your A 💖</p>
+            </div>
+
+            <!-- Romantic Lyric Snippet Card -->
+            <div id="lyric-card" role="button" tabindex="0" class="mb-6 bg-gradient-to-r from-rose-100/70 via-pink-50 to-amber-50/80 border border-rose-200/70 rounded-2xl p-3.5 sm:p-4 text-center cursor-pointer hover:shadow-md transition-all group">
+                <p class="font-editorial italic text-sm sm:text-base text-rose-800 font-semibold">
+                    “Jaisi tu hai waisi rehna... Jag ghoomeya thaare jaisa na koi 🥀”
+                </p>
+                <p class="text-[11px] text-rose-500 mt-1 font-medium group-hover:underline">
+                    🎵 Rahat Fateh Ali Khan — Sultan (Tap to play/pause)
+                </p>
+            </div>
+
+            <!-- Interactive Question & Playful Buttons -->
+            <div class="pt-1">
+                <h2 class="font-editorial text-xl sm:text-2xl font-bold text-gray-800 mb-4">
+                    Will you forgive me? 🥺
+                </h2>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[56px]">
+                    <!-- YES Button -->
+                    <button id="yes-btn" type="button" class="bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold py-3 px-7 rounded-2xl shadow-lg shadow-rose-300/60 transition-all duration-300 ease-out text-sm sm:text-base cursor-pointer active:scale-95">
+                        Yes, I forgive you! 💖
+                    </button>
+
+                    <!-- NO Button (Playfully escapes anywhere in viewport) -->
+                    <button id="no-btn" type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-3 px-6 rounded-2xl transition-all duration-300 ease-out text-sm sm:text-base cursor-pointer select-none shadow-sm">
+                        No 😤
+                    </button>
+                </div>
+
+                <!-- Cute Plea Message -->
+                <p id="plea-text" class="text-xs sm:text-sm text-rose-500 font-semibold mt-3 h-5 transition-opacity duration-300 opacity-0">
+                    Are you sure? 🥺
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CELEBRATION SCREEN (Shown after clicking Yes) -->
+        <section id="celebration-section" class="hidden w-full max-w-xl glass-card rounded-3xl p-6 sm:p-9 text-center">
+            <div class="text-5xl sm:text-6xl mb-3 animate-bounce" role="img" aria-label="Celebration hearts">🥳💖</div>
+            <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-gray-800 mb-2">
+                Yay!! Thank you, sweetheart! 🥰
+            </h2>
+            <p class="text-sm sm:text-base text-gray-600 mb-6">
+                You just made my whole world bright again. I promise to always cherish you and make you smile! ✨
+            </p>
+
+            <!-- Official Apology & Pampering Voucher -->
+            <div class="bg-gradient-to-br from-rose-50 via-white to-amber-50 border-2 border-dashed border-rose-300 rounded-2xl p-5 sm:p-6 mb-6 text-left relative overflow-hidden shadow-sm">
+                <div class="flex items-center justify-between border-b border-rose-200/70 pb-3 mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">
+                        🎟️ Love Pass • Valid Forever
+                    </span>
+                    <span class="bg-rose-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                        REDEEMABLE ANYTIME
+                    </span>
+                </div>
+                <h3 class="font-editorial text-xl font-bold text-gray-800 mb-1.5">
+                    Official Apology &amp; Pampering Voucher 💝
+                </h3>
+                <p id="display-voucher" class="text-sm text-gray-600 leading-relaxed mb-4">
+                    Entitles my sweetheart to unlimited warm hugs 🫂, zero excuses, extra attention, and a special date or favorite treat of your choice—no questions asked! 🍫🌸
+                </p>
+                <div class="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-rose-100">
+                    <span>Issued with all my love 💌</span>
+                    <span class="font-romantic text-xl text-rose-600 font-bold">Your A 💖</span>
+                </div>
+            </div>
+
+            <!-- Interactive Hug Counter -->
+            <div class="mb-6">
+                <button id="hug-btn" type="button" class="w-full sm:w-auto bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold py-3.5 px-7 rounded-2xl shadow-md shadow-rose-200 transition-all active:scale-95 cursor-pointer text-sm sm:text-base">
+                    🤗 Send A a Hug (<span id="hug-count">0</span>)
+                </button>
+                <p id="hug-feedback" class="text-xs text-rose-500 font-medium mt-2 h-4"></p>
+            </div>
+
+            <!-- Back to Letter Link -->
+            <button id="back-btn" type="button" class="text-xs sm:text-sm text-gray-500 hover:text-rose-600 underline font-medium cursor-pointer transition-colors">
+                ← Re-read my apology letter
+            </button>
+        </section>
+
+    </main>
+
+    <!-- EDIT NOTE & SHAREABLE URL MODAL -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-rose-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-editorial text-xl font-bold text-gray-800">
+                    ✏️ Personalize Your Apology Note
+                </h3>
+                <button id="close-edit-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-rose-100 text-gray-600 hover:text-rose-600 flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3.5 text-left">
+                <div>
+                    <label for="input-greeting" class="block text-xs font-bold text-gray-600 mb-1">Greeting</label>
+                    <input id="input-greeting" type="text" class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400">
+                </div>
+
+                <div>
+                    <label for="input-message" class="block text-xs font-bold text-gray-600 mb-1">Apology Letter</label>
+                    <textarea id="input-message" rows="6" class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400 leading-relaxed"></textarea>
+                </div>
+
+                <div>
+                    <label for="input-signoff" class="block text-xs font-bold text-gray-600 mb-1">Sign-off</label>
+                    <textarea id="input-signoff" rows="2" class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400"></textarea>
+                </div>
+
+                <div>
+                    <label for="input-voucher" class="block text-xs font-bold text-gray-600 mb-1">Pampering Voucher Text</label>
+                    <textarea id="input-voucher" rows="2" class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+                <button id="save-note-btn" type="button" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-colors cursor-pointer">
+                    Save Changes 💖
+                </button>
+                <button id="copy-link-btn" type="button" class="flex-1 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2.5 px-4 rounded-xl text-sm transition-colors cursor-pointer">
+                    🔗 Copy Shareable Link
+                </button>
+            </div>
+            <p id="copy-status" class="text-center text-xs text-emerald-600 font-semibold mt-2.5 h-4"></p>
+        </div>
+    </div>
+
+    <!-- All JavaScript cleanly encapsulated inside script tag -->
+    <script>
+        // Global YouTube IFrame API variables
+        let ytPlayer = null;
+        let isYtReady = false;
+        let isSongPlaying = false;
+        let usingWebAudioFallback = false;
+        let fallbackInterval = null;
+        let audioCtx = null;
+
+        // Called automatically by YouTube IFrame API script when ready
+        function onYouTubeIframeAPIReady() {
+            try {
+                ytPlayer = new YT.Player('yt-player', {
+                    height: '1',
+                    width: '1',
+                    videoId: 't10sQb0Zmjs', // "Jag Ghoomeya" — Rahat Fateh Ali Khan (Sultan)
+                    playerVars: {
+                        autoplay: 1,
+                        mute: 1,
+                        loop: 1,
+                        playlist: 't10sQb0Zmjs',
+                        controls: 0,
+                        playsinline: 1,
+                        rel: 0
+                    },
+                    events: {
+                        onReady: function (event) {
+                            isYtReady = true;
+                            event.target.mute();
+                            event.target.playVideo();
+                        },
+                        onStateChange: function (event) {
+                            if (event.data === YT.PlayerState.PLAYING) {
+                                isSongPlaying = true;
+                                updateMusicUI(true);
+                            } else if (event.data === YT.PlayerState.PAUSED) {
+                                isSongPlaying = false;
+                                updateMusicUI(false);
+                            }
+                        },
+                        onError: function () {
+                            // If YouTube embed is restricted/offline, switch seamlessly to gentle Web Audio melody
+                            isYtReady = false;
+                            usingWebAudioFallback = true;
+                        }
+                    }
+                });
+            } catch (err) {
+                usingWebAudioFallback = true;
+            }
+        }
+
+        // Update Top-Left Music Pill Visuals
+        function updateMusicUI(playing) {
+            const musicIcon = document.getElementById('music-icon');
+            const musicStatus = document.getElementById('music-status');
+            const eqIndicator = document.getElementById('eq-indicator');
+            if (!musicIcon || !musicStatus || !eqIndicator) return;
+
+            const isMuted = ytPlayer && typeof ytPlayer.isMuted === 'function' && ytPlayer.isMuted() && !usingWebAudioFallback;
+
+            if (playing && !isMuted) {
+                musicIcon.textContent = '❚❚';
+                musicStatus.textContent = usingWebAudioFallback ? 'Playing soft melody 🎹' : 'Now playing • Rahat Fateh Ali Khan';
+                eqIndicator.classList.add('eq-playing');
+            } else if (playing && isMuted) {
+                musicIcon.textContent = '🔇';
+                musicStatus.textContent = 'Tap anywhere to unmute 🔊';
+                eqIndicator.classList.remove('eq-playing');
+            } else {
+                musicIcon.textContent = '▶';
+                musicStatus.textContent = 'Tap to play song 🎵';
+                eqIndicator.classList.remove('eq-playing');
+            }
+        }
+
+        // Gentle Web Audio Piano Fallback if YouTube is blocked or offline
+        function startWebAudioFallback() {
+            if (fallbackInterval) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                // Warm romantic arpeggio notes (Fmaj7 -> Cmaj7 -> Dm7 -> Bbmaj7)
+                const notes = [349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 293.66, 349.23, 440.00, 523.25, 466.16, 349.23];
+                let step = 0;
+
+                const playNote = () => {
+                    if (!audioCtx || audioCtx.state !== 'running') return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+                    step++;
+
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 1.15);
+                };
+
+                playNote();
+                fallbackInterval = setInterval(playNote, 650);
+                usingWebAudioFallback = true;
+                isSongPlaying = true;
+                updateMusicUI(true);
+            } catch (e) {
+                // Ignore audio context restrictions
+            }
+        }
+
+        function stopWebAudioFallback() {
+            if (fallbackInterval) {
+                clearInterval(fallbackInterval);
+                fallbackInterval = null;
+            }
+            isSongPlaying = false;
+            updateMusicUI(false);
+        }
+
+        // Play & Unmute "Jag Ghoomeya" (or fallback)
+        function playAndUnmuteJagGhoomeya() {
+            if (isYtReady && ytPlayer && typeof ytPlayer.unMute === 'function') {
+                try {
+                    ytPlayer.unMute();
+                    ytPlayer.setVolume(85);
+                    ytPlayer.playVideo();
+                    isSongPlaying = true;
+                    updateMusicUI(true);
+                    return;
+                } catch (e) {
+                    // Fallback below
+                }
+            }
+            startWebAudioFallback();
+        }
+
+        function toggleSongPlayback() {
+            if (usingWebAudioFallback) {
+                if (isSongPlaying) {
+                    stopWebAudioFallback();
+                } else {
+                    startWebAudioFallback();
+                }
+                return;
+            }
+
+            if (isYtReady && ytPlayer) {
+                const muted = typeof ytPlayer.isMuted === 'function' && ytPlayer.isMuted();
+                if (!isSongPlaying || muted) {
+                    playAndUnmuteJagGhoomeya();
+                } else {
+                    ytPlayer.pauseVideo();
+                    isSongPlaying = false;
+                    updateMusicUI(false);
+                }
+            } else {
+                startWebAudioFallback();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 1. FLOATING HEARTS & MELTING EMOJIS BACKGROUND ---
+            const floatingBg = document.getElementById('floating-bg');
+            const emojis = ['💖', '🫠', '💕', '🌸', '✨', '💌', '🤍', '🌷'];
+
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('span');
+                el.className = 'floating-item';
+                el.textContent = emojis[i % emojis.length];
+                el.style.left = `${Math.random() * 96}%`;
+                el.style.fontSize = `${14 + Math.random() * 14}px`;
+                el.style.animationDuration = `${11 + Math.random() * 12}s`;
+                el.style.animationDelay = `${-Math.random() * 15}s`;
+                floatingBg.appendChild(el);
+            }
+
+            // --- 2. LOAD YOUTUBE IFRAME API & FIRST-TAP AUTO-UNMUTE ---
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+
+            let firstInteractionHandled = false;
+            function handleFirstUserInteraction(e) {
+                if (firstInteractionHandled) return;
+                // Avoid double-toggling if the user clicked the music toggle button itself
+                if (e.target && e.target.closest('#music-toggle-btn')) {
+                    firstInteractionHandled = true;
+                    return;
+                }
+                firstInteractionHandled = true;
+                playAndUnmuteJagGhoomeya();
+            }
+
+            document.addEventListener('pointerdown', handleFirstUserInteraction, { once: true });
+
+            document.getElementById('music-toggle-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                firstInteractionHandled = true;
+                toggleSongPlayback();
+            });
+
+            const lyricCard = document.getElementById('lyric-card');
+            lyricCard.addEventListener('click', () => {
+                firstInteractionHandled = true;
+                toggleSongPlayback();
+            });
+            lyricCard.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleSongPlayback();
+                }
+            });
+
+            // --- 3. PLAYFUL ESCAPING "NO" BUTTON & GROWING "YES" BUTTON ---
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const pleaText = document.getElementById('plea-text');
+
+            let noEscapeCount = 0;
+            let yesScale = 1;
+            let noScale = 1;
+
+            const pleaMessages = [
+                'Are you sure? 🥺',
+                'Pakka no? 💔',
+                'Soch lo na... 🫠',
+                'Maan jao na sweetheart 💕',
+                'Dil mat todo 😭'
+            ];
+
+            const noButtonLabels = [
+                'Are you sure? 🥺',
+                'Pakka no? 💔',
+                'Soch lo na... 🫠',
+                'Maan jao na 💕',
+                'Dil mat todo 😭'
+            ];
+
+            function escapeNoButton(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+
+                noEscapeCount++;
+
+                // Show cute cycling plea message
+                pleaText.style.opacity = '1';
+                pleaText.textContent = pleaMessages[(noEscapeCount - 1) % pleaMessages.length];
+
+                // Grow YES button gradually
+                yesScale = Math.min(yesScale + 0.14, 1.9);
+                yesBtn.style.transform = `scale(${yesScale})`;
+
+                // Slightly shrink NO button & update text
+                noScale = Math.max(noScale - 0.04, 0.75);
+                noBtn.textContent = noButtonLabels[(noEscapeCount - 1) % noButtonLabels.length];
+
+                // Detach NO button into body on first escape so viewport fixed positioning works cleanly
+                if (noBtn.parentElement !== document.body) {
+                    const rect = noBtn.getBoundingClientRect();
+                    document.body.appendChild(noBtn);
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.left = `${rect.left}px`;
+                    noBtn.style.top = `${rect.top}px`;
+                    noBtn.style.margin = '0';
+                    noBtn.style.zIndex = '45';
+                }
+
+                // Calculate safe random coordinates inside viewport
+                const padding = 20;
+                const topSafeMargin = 76; // Keep clear of top header bar
+                const btnWidth = noBtn.offsetWidth || 130;
+                const btnHeight = noBtn.offsetHeight || 46;
+
+                const maxLeft = Math.max(padding, window.innerWidth - btnWidth - padding);
+                const maxTop = Math.max(topSafeMargin, window.innerHeight - btnHeight - padding);
+
+                const currentLeft = parseFloat(noBtn.style.left) || window.innerWidth / 2;
+                const currentTop = parseFloat(noBtn.style.top) || window.innerHeight / 2;
+
+                let nextLeft = padding + Math.random() * (maxLeft - padding);
+                let nextTop = topSafeMargin + Math.random() * (maxTop - topSafeMargin);
+
+                // Ensure it jumps far enough away from current position
+                if (Math.hypot(nextLeft - currentLeft, nextTop - currentTop) < 95) {
+                    nextLeft = currentLeft > window.innerWidth / 2
+                        ? padding + Math.random() * Math.max(20, window.innerWidth * 0.35 - btnWidth)
+                        : Math.min(maxLeft, window.innerWidth * 0.55 + Math.random() * (window.innerWidth * 0.35));
+                    nextTop = currentTop > window.innerHeight / 2
+                        ? topSafeMargin + Math.random() * Math.max(20, window.innerHeight * 0.35)
+                        : Math.min(maxTop, window.innerHeight * 0.55 + Math.random() * (window.innerHeight * 0.3));
+                }
+
+                nextLeft = Math.min(Math.max(padding, nextLeft), maxLeft);
+                nextTop = Math.min(Math.max(topSafeMargin, nextTop), maxTop);
+
+                requestAnimationFrame(() => {
+                    noBtn.style.left = `${Math.round(nextLeft)}px`;
+                    noBtn.style.top = `${Math.round(nextTop)}px`;
+                    noBtn.style.transform = `scale(${noScale})`;
+                });
+            }
+
+            // Trigger escape on pointerdown, touchstart, mouseenter, and click
+            noBtn.addEventListener('pointerdown', escapeNoButton);
+            noBtn.addEventListener('touchstart', escapeNoButton, { passive: false });
+            noBtn.addEventListener('mouseenter', escapeNoButton);
+            noBtn.addEventListener('click', escapeNoButton);
+
+            // Keep floating No button inside viewport if resized
+            window.addEventListener('resize', () => {
+                if (noBtn.style.position === 'fixed' && !noBtn.classList.contains('hidden')) {
+                    const padding = 20;
+                    const topSafeMargin = 76;
+                    const maxLeft = Math.max(padding, window.innerWidth - noBtn.offsetWidth - padding);
+                    const maxTop = Math.max(topSafeMargin, window.innerHeight - noBtn.offsetHeight - padding);
+                    const clampedLeft = Math.min(Math.max(padding, parseFloat(noBtn.style.left) || padding), maxLeft);
+                    const clampedTop = Math.min(Math.max(topSafeMargin, parseFloat(noBtn.style.top) || topSafeMargin), maxTop);
+                    noBtn.style.left = `${clampedLeft}px`;
+                    noBtn.style.top = `${clampedTop}px`;
+                }
+            });
+
+            // --- 4. CELEBRATION CONFETTI & SCREEN TRANSITION ---
+            const apologySection = document.getElementById('apology-section');
+            const celebrationSection = document.getElementById('celebration-section');
+
+            function fireHeartsConfetti() {
+                if (typeof confetti !== 'function') return;
+                const colors = ['#f43f5e', '#ec4899', '#fb7185', '#fda4af', '#fbbf24'];
+
+                confetti({
+                    particleCount: 80,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: colors
+                });
+
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 55,
+                        angle: 60,
+                        spread: 60,
+                        origin: { x: 0, y: 0.65 },
+                        colors: colors
+                    });
+                    confetti({
+                        particleCount: 55,
+                        angle: 120,
+                        spread: 60,
+                        origin: { x: 1, y: 0.65 },
+                        colors: colors
+                    });
+                }, 260);
+            }
+
+            yesBtn.addEventListener('click', () => {
+                fireHeartsConfetti();
+
+                if (!isSongPlaying) {
+                    playAndUnmuteJagGhoomeya();
+                }
+
+                // Hide escaped No button
+                noBtn.classList.add('hidden');
+
+                // Show Celebration Screen
+                apologySection.classList.add('hidden');
+                celebrationSection.classList.remove('hidden');
+                celebrationSection.classList.add('animate-card');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Re-read Apology Letter button
+            document.getElementById('back-btn').addEventListener('click', () => {
+                celebrationSection.classList.add('hidden');
+                apologySection.classList.remove('hidden');
+                noBtn.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Interactive Hug Counter
+            let hugCount = 0;
+            const hugBtn = document.getElementById('hug-btn');
+            const hugCountSpan = document.getElementById('hug-count');
+            const hugFeedback = document.getElementById('hug-feedback');
+            const hugNotes = [
+                'Warmest hug received! 🫂💖',
+                'Sending double the love right back! 🥰',
+                'A is smiling so big right now! 😊✨',
+                'Unlimited hugs unlocked forever! 💕',
+                'Best feeling in the world! 🫠❤️'
+            ];
+
+            hugBtn.addEventListener('click', () => {
+                hugCount++;
+                hugCountSpan.textContent = hugCount;
+                hugFeedback.textContent = hugNotes[(hugCount - 1) % hugNotes.length];
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 25,
+                        spread: 50,
+                        origin: { y: 0.7 },
+                        colors: ['#f43f5e', '#fb7185', '#fbcfe8']
+                    });
+                }
+            });
+
+            // --- 5. PERSONALIZE NOTE MODAL & SHAREABLE URL ---
+            const editModal = document.getElementById('edit-modal');
+            const displayGreeting = document.getElementById('display-greeting');
+            const displayMessage = document.getElementById('display-message');
+            const displaySignoff = document.getElementById('display-signoff');
+            const displayVoucher = document.getElementById('display-voucher');
+
+            const inputGreeting = document.getElementById('input-greeting');
+            const inputMessage = document.getElementById('input-message');
+            const inputSignoff = document.getElementById('input-signoff');
+            const inputVoucher = document.getElementById('input-voucher');
+            const copyStatus = document.getElementById('copy-status');
+
+            // Apply custom content from URL query parameters if present
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('g')) displayGreeting.textContent = params.get('g');
+            if (params.get('m')) displayMessage.textContent = params.get('m');
+            if (params.get('s')) displaySignoff.textContent = params.get('s');
+            if (params.get('v')) displayVoucher.textContent = params.get('v');
+
+            document.getElementById('open-edit-btn').addEventListener('click', () => {
+                inputGreeting.value = displayGreeting.textContent;
+                inputMessage.value = displayMessage.textContent;
+                inputSignoff.value = displaySignoff.textContent;
+                inputVoucher.value = displayVoucher.textContent;
+                copyStatus.textContent = '';
+                editModal.classList.remove('hidden');
+                editModal.classList.add('flex');
+            });
+
+            function closeEditModal() {
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+            }
+
+            document.getElementById('close-edit-btn').addEventListener('click', closeEditModal);
+            editModal.addEventListener('click', (e) => {
+                if (e.target === editModal) closeEditModal();
+            });
+
+            function applyEdits() {
+                if (inputGreeting.value.trim()) displayGreeting.textContent = inputGreeting.value;
+                if (inputMessage.value.trim()) displayMessage.textContent = inputMessage.value;
+                if (inputSignoff.value.trim()) displaySignoff.textContent = inputSignoff.value;
+                if (inputVoucher.value.trim()) displayVoucher.textContent = inputVoucher.value;
+            }
+
+            document.getElementById('save-note-btn').addEventListener('click', () => {
+                applyEdits();
+                closeEditModal();
+            });
+
+            document.getElementById('copy-link-btn').addEventListener('click', () => {
+                applyEdits();
+                const shareUrl = new URL(window.location.href.split('?')[0]);
+                shareUrl.searchParams.set('g', displayGreeting.textContent);
+                shareUrl.searchParams.set('m', displayMessage.textContent);
+                shareUrl.searchParams.set('s', displaySignoff.textContent);
+                shareUrl.searchParams.set('v', displayVoucher.textContent);
+
+                // Fallback-safe clipboard copy for iframe/mobile environments
+                const tempInput = document.createElement('textarea');
+                tempInput.value = shareUrl.toString();
+                tempInput.style.position = 'fixed';
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    copyStatus.textContent = '✅ Link copied! Paste it in Chrome or WhatsApp.';
+                } catch (err) {
+                    copyStatus.textContent = 'Link ready in address bar!';
+                }
+                document.body.removeChild(tempInput);
+
+                try {
+                    window.history.replaceState({}, '', shareUrl.toString());
+                } catch (e) {
+                    // Ignore history state restriction in sandboxed frames
+                }
+            });
+        });
+    </script>
+</body>
+</html>
